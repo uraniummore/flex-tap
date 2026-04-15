@@ -42,7 +42,7 @@ def update_workout(workout_id: int, workout: WorkoutSchema):
     if not db_workout:
         raise HTTPException(status_code=404, detail="Workout not found")
 
-    db_workout.date = workout.date or datetime.now()
+    db_workout.date = workout.date
     db_workout.note = workout.note
 
     workout = workout_storage.update(db_workout)
