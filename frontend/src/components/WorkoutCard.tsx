@@ -3,7 +3,7 @@
 import { Workout } from "../types"
 import { DateTime } from "luxon"
 import Link from "next/link"
-import { useContext, useMemo, useState } from "react"
+import { useContext, useMemo, useState, useRef } from "react"
 import { BASE_URL } from "../settings"
 
 import { Button } from "@/components/ui/button"
@@ -13,27 +13,62 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { ErrorContext } from "./context/ErrorProvider"
 
 type WorkoutCardProps = {
-  cardClass: string
   buttonClass: string
   workout: Workout
   handleDeleteWorkout: (workoutId: string) => void
 }
 
 const WorkoutCard = (props: WorkoutCardProps) => {
-  const { cardClass, buttonClass, handleDeleteWorkout } = props
+  const { buttonClass, handleDeleteWorkout } = props
   const { addError } = useContext(ErrorContext)
   const [workout, setWorkout] = useState<Workout>(props.workout)
   const [calendarOpen, setCalendarOpen] = useState<boolean>(false)
 
-  const initialNote = workout.note || "- - - - -"
-  const noteHeight = Math.ceil(initialNote.length / 30)
-  const noteMaxHeight = 5
-  const noteRows = Math.min(noteHeight, noteMaxHeight)
+  const noteRows = 5
+  const serverRequestTimeoutRef = useRef<NodeJS.Timeout | undefined>(undefined)
+
+  const cardClass =
+    "bg-bgd text-font flex w-full max-w-[300px] flex-col items-center justify-between rounded-md py-4 gap-2"
 
   const selectedDate = useMemo(
     () => DateTime.fromISO(workout.date, { zone: "utc" }),
     [workout.date],
   )
+
+  const saveChangesToServer = async (props: { isoDate?: string; note?: string }) => {
+    const { isoDate, note } = props
+    if (!!isoDate || !!note) {
+      const dataToSend = {
+        ...workout,
+        date: isoDate ? isoDate : workout.date,
+        note: note ? note : workout.note,
+      }
+
+      try {
+        const response = await fetch(`${BASE_URL}/api/workouts/${workout.id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(dataToSend),
+        })
+
+        if (!response.ok) {
+          addError({
+            title: "Failed to update workout",
+            details: await response.text().catch(() => "Response text couldn't be read."),
+          })
+        }
+
+        setWorkout(await response.json())
+      } catch (error) {
+        addError({
+          title: "Failed to update workout",
+          details: error instanceof Error ? error.message : "Unknown error",
+        })
+      }
+    }
+  }
 
   const handleDateChange = async (date: Date) => {
     if (!date) return
@@ -41,26 +76,16 @@ const WorkoutCard = (props: WorkoutCardProps) => {
     const newDate = DateTime.fromJSDate(date).setZone("utc", { keepLocalTime: true })
     const isoDate = newDate.toISO()
 
-    try {
-      const response = await fetch(`${BASE_URL}/api/workouts/${workout.id}`, {
-        method: "PUT",
-        body: JSON.stringify({ ...workout, date: isoDate }),
-      })
+    if (!!isoDate) saveChangesToServer({ isoDate })
+  }
 
-      if (!response.ok) {
-        addError({
-          title: "Failed to update workout date",
-          details: await response.text().catch(() => "Response text couldn't be read."),
-        })
-      }
+  const handleNoteChange = (note: string) => {
+    setWorkout({ ...workout, note })
 
-      if (isoDate) setWorkout({ ...workout, date: isoDate })
-    } catch (error) {
-      addError({
-        title: "Failed to update workout date",
-        details: error instanceof Error ? error.message : "Unknown error",
-      })
-    }
+    clearTimeout(serverRequestTimeoutRef.current)
+    serverRequestTimeoutRef.current = setTimeout(() => {
+      saveChangesToServer({ note })
+    }, 500)
   }
 
   return (
@@ -71,7 +96,8 @@ const WorkoutCard = (props: WorkoutCardProps) => {
             <Button
               variant="outline"
               id="date-picker-simple"
-              className="justify-start font-normal"
+              className="hover:bg-bgd-dark/20 flex items-center justify-center border-none bg-transparent text-lg font-bold shadow-none outline-none"
+              title="Change date"
             >
               {selectedDate.toLocaleString(DateTime.DATE_MED)}
             </Button>
@@ -91,11 +117,12 @@ const WorkoutCard = (props: WorkoutCardProps) => {
         </Popover>
       </Field>
       <textarea
-        className="focus:bg-bgd-dark/70 w-8/10 max-w-[250px] cursor-pointer resize-none rounded-sm text-center outline-none focus:text-white"
-        rows={noteRows}
+        className="focus:bg-bgd-dark/70 hover:bg-bgd-dark/20 text-md field-sizing-content w-full max-w-[250px] cursor-pointer resize-none rounded-sm text-center outline-none focus:text-white"
         name="note"
-        value={workout.note || "- - - - -"}
-        onChange={e => setWorkout({ ...workout, note: e.target.value })}
+        value={workout.note || ""}
+        placeholder="- - - - -"
+        onSubmit={e => e.preventDefault()}
+        onChange={e => handleNoteChange(e.target.value)}
       ></textarea>
       <div className="flex w-9/10 flex-row justify-between">
         <Link className={buttonClass} href={`/workouts/${workout.id}`}>
