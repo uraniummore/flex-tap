@@ -4,16 +4,14 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.orm.session import Session
 
-from db.models import Base
-from settings import BASE_PATH
+from settings import DATABASE_ENGINE
 
 
 class DatabaseBuilder:
     def __init__(self, engine: str = None) -> None:
         self.engine = create_engine(
-            engine or f"sqlite:///{BASE_PATH}/utility/database.db"
+            engine or DATABASE_ENGINE
         )
-        Base.metadata.create_all(self.engine)
 
     @contextmanager
     def get_session(self) -> Session:
