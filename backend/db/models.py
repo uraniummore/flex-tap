@@ -1,8 +1,10 @@
 from datetime import datetime
 from typing import List, Optional
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, Float
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, Float, Boolean
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+from utility.misc_tools import utc_now
 
 
 class Base(DeclarativeBase):
@@ -12,8 +14,11 @@ class Base(DeclarativeBase):
 class Workout(Base):
     __tablename__ = "workout_session"
     id: Mapped[int] = mapped_column(primary_key=True)
-    date: Mapped[datetime] = mapped_column(DateTime)
+    date: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now)
     note: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("user_profile.id"))
+    user_profile: Mapped["User"] = relationship(back_populates="workouts")
     exercises: Mapped[List["Exercise"]] = relationship(
         back_populates="workout", cascade="all, delete-orphan"
     )
@@ -46,3 +51,21 @@ class SetModel(Base):
 
     def __repr__(self) -> str:
         return f"SetModel(id={self.id!r}, reps={self.reps!r}, weight={self.weight!r}, exercise_id={self.exercise_id!r})"
+
+
+class User(Base):
+    __tablename__ = "user_profile"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, onupdate=utc_now
+    )
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    workouts: Mapped[List["Workout"]] = relationship(
+        back_populates="user_profile", cascade="all, delete-orphan"
+    )
+
+    def __repr__(self) -> str:
+        return f"User(id={self.id!r}, username={self.username!r}, created_at={self.created_at!r}, updated_at={self.updated_at!r})"
