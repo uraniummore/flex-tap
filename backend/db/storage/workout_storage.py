@@ -20,6 +20,7 @@ class WorkoutStorage(BaseStorage):
                 date=date,
                 note=workout.note,
                 id=workout.id,
+                user_id=workout.user_id,
             )
             session.add(new_workout)
             session.commit()
@@ -58,6 +59,7 @@ class WorkoutStorage(BaseStorage):
 
         schema = WorkoutSchema(
             id=db_workout.id,
+            user_id=db_workout.user_id,
             date=db_workout.date,
             note=db_workout.note,
             exercises=self.exercise_storage.get_by_workout_id(db_workout.id),

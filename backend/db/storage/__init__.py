@@ -1,3 +1,4 @@
+from db.models import Base
 from db.database_builder import DatabaseBuilder
 from pydantic import BaseModel
 from typing import List
@@ -20,4 +21,7 @@ class BaseStorage:
         raise NotImplementedError
 
     def delete(self, id: int) -> None:
+        raise NotImplementedError
+
+    def _db_to_schema(self, db_model: Base) -> BaseModel:
         raise NotImplementedError
