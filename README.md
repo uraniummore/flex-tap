@@ -1,3 +1,7 @@
+# Flex tap
+
+This project is an app, where you could log your workouts in gym. Right now, it has nothing, however, that is subject to change.
+
 # Current quests
 0. User model.
 1. Authentication.

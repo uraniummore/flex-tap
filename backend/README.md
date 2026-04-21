@@ -1,7 +1,3 @@
-# Flex tap
-
-This project is an app, where you could log your workouts in gym. Right now, it has nothing, however, that is subject to change.
-
 ## How to run it
 
 1. Create whatever virtual environment you want. This project has a .python-version file that says "flex-tap" to let [pyenv](https://github.com/pyenv/pyenv) know what environment to use, so the general recommendation is that you download that, create an env named `flex-tap`, and have zero problems.
