@@ -3,20 +3,27 @@ from datetime import datetime
 
 from db.database_builder import DatabaseBuilder
 from db.schemata import ExerciseSchema, WorkoutSchema, SetSchema
+from db.schemata import UserSchema
 from db.storage.exercise_storage import ExerciseStorage
 from db.storage.workout_storage import WorkoutStorage
 from db.storage.set_storage import SetStorage
+from db.storage.user_storage import UserStorage
 
 
 class TestExerciseStorage(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.db_builder = DatabaseBuilder(engine="sqlite:///:memory:")
+        cls.db_builder.create_all()
         cls.exercise_storage = ExerciseStorage(cls.db_builder)
 
         workout_storage = WorkoutStorage(cls.db_builder)
+        user_storage = UserStorage(cls.db_builder)
+        cls.test_user = user_storage.create(UserSchema(id=1, username="Test user"))
         test_workout = WorkoutSchema(
-            date=datetime(2026, 1, 1, 12, 0, 0), note="Test workout"
+            user_id=cls.test_user.id,
+            date=datetime(2026, 1, 1, 12, 0, 0),
+            note="Test workout",
         )
         cls.test_workout = workout_storage.create(test_workout)
 

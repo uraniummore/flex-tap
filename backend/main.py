@@ -1,12 +1,11 @@
 from fastapi import FastAPI
 
-from routers import exercises_router, sets_router, workouts_router
+from routers import routers
 
 app = FastAPI()
 
-app.include_router(workouts_router)
-app.include_router(exercises_router)
-app.include_router(sets_router)
+for router in routers:
+    app.include_router(router)
 
 
 @app.get("/")

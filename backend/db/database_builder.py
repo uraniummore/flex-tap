@@ -4,6 +4,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.orm.session import Session
 
+from db.models import Base
 from settings import DATABASE_ENGINE
 
 
@@ -12,6 +13,9 @@ class DatabaseBuilder:
         self.engine = create_engine(
             engine or DATABASE_ENGINE
         )
+
+    def create_all(self) -> None:
+        Base.metadata.create_all(self.engine)
 
     @contextmanager
     def get_session(self) -> Session:
