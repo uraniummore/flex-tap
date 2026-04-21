@@ -1,1 +1,2 @@
 ruff==0.15.0
+autoflake==2.3.3
