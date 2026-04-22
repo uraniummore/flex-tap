@@ -28,7 +28,7 @@ This application uses [Alembic](https://alembic.sqlalchemy.org/en/latest/) to ma
 ### What one needs before running Alembic:
 
 1. Go to the project root (that is `backend/..`, or in other words - the parent directory of the one where you found this file).
-2. Create and populate a file named `.env` and populate it with relevant data. An empty example could be found in example.env in the same directory (unless you are blind).
+2. Create a file named `.env` and populate it with relevant data. An empty example could be found in example.env in the same directory (unless you are blind).
 3. Run `docker compose up -d` to launch the Postgres server.
 
 Now it has a DB server to work with. Nice.
