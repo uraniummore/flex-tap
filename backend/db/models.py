@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import List, Optional
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, Float, Boolean
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, Float, Boolean, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from utility.misc_tools import utc_now
@@ -66,6 +66,51 @@ class User(Base):
     workouts: Mapped[List["Workout"]] = relationship(
         back_populates="user_profile", cascade="all, delete-orphan"
     )
+    credentials: Mapped[List["AuthCredential"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
+    refresh_tokens: Mapped[List["RefreshToken"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
 
     def __repr__(self) -> str:
         return f"User(id={self.id!r}, username={self.username!r}, created_at={self.created_at!r}, updated_at={self.updated_at!r})"
+
+
+class AuthCredential(Base):
+    __tablename__ = "auth_credential"
+    __table_args__ = (
+        UniqueConstraint("provider", "subject", name="uq_provider_subject"),
+        UniqueConstraint("user_id", "provider", name="uq_user_id_provider"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    provider: Mapped[str] = mapped_column(String(32))
+    subject: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, onupdate=utc_now)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("user_profile.id"), index=True)
+    user: Mapped["User"] = relationship(back_populates="credentials")
+
+    def __repr__(self) -> str:
+        return f"AuthCredential(id={self.id!r}, user_id={self.user_id!r}, provider={self.provider!r}, subject={self.subject!r}, created_at={self.created_at!r}, updated_at={self.updated_at!r})"
+
+
+class RefreshToken(Base):
+    __tablename__ = "refresh_token"
+    __table_args__ = (
+        UniqueConstraint("token_hash", name="uq_refresh_token_token_hash"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    token_hash: Mapped[str] = mapped_column(String(128))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    user_agent: Mapped[Optional[str]] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    user_id: Mapped[int] = mapped_column(ForeignKey("user_profile.id"), index=True)
+    user: Mapped["User"] = relationship(back_populates="refresh_tokens")
+
+    def __repr__(self) -> str:
+        return f"RefreshToken(id={self.id!r}, user_id={self.user_id!r}, token_hash={self.token_hash!r}, expires_at={self.expires_at!r}, revoked_at={self.revoked_at!r}, user_agent={self.user_agent!r}, created_at={self.created_at!r})"
