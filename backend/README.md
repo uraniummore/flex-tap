@@ -21,6 +21,29 @@ Then you start working. Payment not included.
 
 For now, this project simply uses the builting unittest library, which is plenty enough. Launch those using `python -m unittest`.
 
+## Environment variables
+
+Configuration is loaded from `.env` at the project root (`backend/..`). See `example.env` for a fully populated template, and copy it to `.env` before running anything that talks to the DB or serves HTTP.
+
+Settings are parsed and validated by `backend/settings.py` using [`pydantic-settings`](https://docs.pydantic.dev/latest/concepts/pydantic_settings/); the application will refuse to start if any required variable is missing or invalid.
+
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `POSTGRES_USER` | yes | — | Postgres role the app connects as. |
+| `POSTGRES_PASSWORD` | yes | — | Postgres password. |
+| `POSTGRES_DB` | yes | — | Database name. |
+| `POSTGRES_HOST` | no | `localhost` | Postgres host. |
+| `POSTGRES_PORT` | no | `5432` | Postgres port. |
+| `GOOGLE_CLIENT_ID` | yes | — | OAuth client id from Google Cloud Console; used to verify `aud` on incoming Google ID tokens. |
+| `JWT_SECRET` | yes | — | Secret used to sign backend access tokens. Minimum 32 characters. Generate with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. |
+| `JWT_ALG` | no | `HS256` | JWT signing algorithm. One of `HS256`, `HS384`, `HS512`. |
+| `ACCESS_TOKEN_TTL_MINUTES` | no | `15` | Access token lifetime in minutes. |
+| `REFRESH_TOKEN_TTL_DAYS` | no | `30` | Refresh token lifetime in days. |
+| `COOKIE_DOMAIN` | no | `localhost` | `Domain` attribute on the refresh-token cookie. |
+| `COOKIE_SECURE` | no | `false` | `Secure` attribute on the refresh-token cookie. Set `true` in production (HTTPS). |
+| `COOKIE_SAMESITE` | no | `lax` | `SameSite` attribute. One of `lax`, `strict`, `none`. |
+| `FRONTEND_ORIGIN` | no | `http://localhost:3000` | Allowed CORS origin for browser clients. |
+
 <h2 id="migrations">Running migrations</h2>
 
 This application uses [Alembic](https://alembic.sqlalchemy.org/en/latest/) to manage migrations. It manages schema changes, and later might also take dumps to seed data as well.

@@ -5,7 +5,7 @@ from sqlalchemy import pool
 
 from alembic import context
 
-from settings import DATABASE_ENGINE
+from settings import settings
 from db.models import Base
 
 # this is the Alembic Config object, which provides
@@ -29,7 +29,7 @@ target_metadata = Base.metadata
 # ... etc.
 
 # Make it use the settings.py file for the database URL.
-config.set_main_option("sqlalchemy.url", DATABASE_ENGINE)
+config.set_main_option("sqlalchemy.url", settings.database_engine)
 
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode.
