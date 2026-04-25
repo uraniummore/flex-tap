@@ -45,3 +45,28 @@ class UserSchema(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class AuthCredentialSchema(BaseModel):
+    id: int = None
+    user_id: int
+    provider: str
+    subject: str
+    created_at: datetime = None
+    updated_at: datetime = None
+
+    class Config:
+        from_attributes = True
+
+
+class RefreshTokenSchema(BaseModel):
+    id: int = None
+    user_id: int
+    token_hash: str
+    expires_at: datetime
+    revoked_at: Optional[datetime] = None
+    user_agent: Optional[str] = None
+    created_at: datetime = None
+
+    class Config:
+        from_attributes = True
