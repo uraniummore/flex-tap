@@ -72,7 +72,7 @@ class TestWorkoutStorage(unittest.TestCase):
         updated_note = "Workout numero dos."
         workout.note = updated_note
         workout.date = updated_date
-        updated_workout = self.workout_storage.update(workout)
+        updated_workout = self.workout_storage.update(workout.id, workout)
 
         self.assertEqual(updated_workout.id, 1)
         self.assertEqual(updated_workout.user_id, self.test_user.id)

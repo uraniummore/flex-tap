@@ -68,7 +68,7 @@ class TestExerciseStorage(unittest.TestCase):
         exercise = self.exercise_storage.get(69420)
 
         exercise.name = "It's not a story the Jedi would tell you."
-        exercise = self.exercise_storage.update(exercise)
+        exercise = self.exercise_storage.update(exercise.id, exercise)
 
         self.assertEqual(exercise.id, 69420)
         self.assertEqual(exercise.name, "It's not a story the Jedi would tell you.")

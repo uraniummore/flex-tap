@@ -30,7 +30,7 @@ class UserStorage(BaseStorage):
         self, id: int, session: Session | None = None
     ) -> UserSchema | None:
         with self._session(session) as s:
-            db_user = s.query(User).filter(User.id == id).first()
+            db_user = s.get(User, id)
             return self._db_to_schema(db_user)
 
     def get_all(self, session: Session | None = None) -> List[UserSchema]:
@@ -40,14 +40,14 @@ class UserStorage(BaseStorage):
 
     def update(
         self,
-        user_id: int,
+        id: int,
         user: UserSchema,
         session: Session | None = None,
     ) -> UserSchema | None:
         with self._session(session) as s:
-            db_user = s.query(User).filter(User.id == user_id).first()
+            db_user = s.get(User, id)
 
-            if not db_user:
+            if db_user is None:
                 return None
 
             db_user.username = user.username
@@ -59,8 +59,8 @@ class UserStorage(BaseStorage):
 
     def delete(self, id: int, session: Session | None = None) -> bool:
         with self._session(session) as s:
-            db_user = s.query(User).filter(User.id == id).first()
-            if not db_user:
+            db_user = s.get(User, id)
+            if db_user is None:
                 return False
             s.delete(db_user)
             s.flush()
