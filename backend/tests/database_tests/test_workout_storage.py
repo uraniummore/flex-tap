@@ -39,6 +39,10 @@ class TestWorkoutStorage(unittest.TestCase):
         cls.test_exercise = exercise_storage.get(test_exercise.id)
         cls.test_set = set_storage.get(test_set.id)
 
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.db_builder.dispose()
+
     def test_can_create_workout(self):
         new_workout = WorkoutSchema(
             id=55, user_id=self.test_user.id, date=self.test_date, note="Test workout"

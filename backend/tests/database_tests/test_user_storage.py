@@ -22,6 +22,10 @@ class TestUserStorage(unittest.TestCase):
         )
         cls.user_storage.create(test_user)
 
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.db_builder.dispose()
+
     def tearDown(self):
         self.user_storage.delete(1)
 

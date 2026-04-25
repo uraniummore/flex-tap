@@ -17,6 +17,9 @@ class DatabaseBuilder:
     def create_all(self) -> None:
         Base.metadata.create_all(self.engine)
 
+    def dispose(self) -> None:
+        self.engine.dispose()
+
     @contextmanager
     def get_session(self) -> Session:
         session = sessionmaker(bind=self.engine)()

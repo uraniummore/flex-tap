@@ -38,6 +38,10 @@ class TestExerciseStorage(unittest.TestCase):
         test_set = SetSchema(reps=10, weight=100, exercise_id=test_exercise.id)
         cls.test_set = set_storage.create(test_set)
 
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.db_builder.dispose()
+
     def tearDown(self):
         self.exercise_storage.delete(1)
         
