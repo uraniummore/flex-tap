@@ -44,6 +44,11 @@ Settings are parsed and validated by `backend/settings.py` using [`pydantic-sett
 | `COOKIE_SAMESITE` | no | `lax` | `SameSite` attribute. One of `lax`, `strict`, `none`. |
 | `FRONTEND_ORIGIN` | no | `http://localhost:3000` | Allowed CORS origin for browser clients. |
 
+## Docs
+
+- `docs/google-auth.md` - walkthrough of Google ID token verification.
+- `docs/storage-basics.md` - plain-language overview of the storage layer.
+
 <h2 id="migrations">Running migrations</h2>
 
 This application uses [Alembic](https://alembic.sqlalchemy.org/en/latest/) to manage migrations. It manages schema changes, and later might also take dumps to seed data as well.
