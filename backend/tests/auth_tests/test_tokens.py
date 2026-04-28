@@ -20,6 +20,9 @@ from settings import settings
 
 class AccessTokenTestCase(unittest.TestCase):
     SECRET = "test-secret-with-at-least-thirty-two-chars-of-entropy"
+    HS512_SAFE_SECRET = (
+        "test-secret-with-at-least-sixty-four-characters-for-hs512-entropy!!"
+    )
     ALG = "HS256"
     TTL_MINUTES = 15
 
@@ -121,6 +124,7 @@ class AccessTokenTestCase(unittest.TestCase):
                 "exp": now + 600,
                 "type": "access",
             },
+            secret=self.HS512_SAFE_SECRET,
             alg="HS512",
         )
 
